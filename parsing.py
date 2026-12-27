@@ -41,8 +41,8 @@ class Config(BaseModel):
         animate: Whether to animate the generation.
     """
 
-    width: PositiveInt
-    height: PositiveInt
+    width: PositiveInt = Field(gt=0, le=200)
+    height: PositiveInt = Field(gt=0, le=200)
     entry: tuple[NonNegativeInt, NonNegativeInt]
     exit: tuple[NonNegativeInt, NonNegativeInt]
     output_file: str = Field(min_length=1)
