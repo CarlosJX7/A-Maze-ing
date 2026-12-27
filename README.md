@@ -219,13 +219,15 @@ path = solve(maze)                  # shortest path, e.g. "EESSE..."
 
 ### Project structure
 
-<!-- TODO: add mazegen/ and pyproject.toml once they exist. -->
-
 ```
 .
 ├── a_maze_ing.py      # Entry point
 ├── parsing.py         # Reads and validates the configuration file
+├── mazegen/           # Reusable maze generation package
+├── tests/             # Unit tests
+├── tools/             # Output file analyzer
 ├── config.txt         # Default configuration
+├── pyproject.toml     # Build configuration of mazegen
 ├── requirements.txt   # Dependencies
 ├── Makefile
 └── README.md
