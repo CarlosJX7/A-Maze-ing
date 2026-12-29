@@ -1,7 +1,10 @@
 """Shortest path between the entry and the exit of a maze."""
 
-from .maze import Maze
+from collections import deque
 
+from .maze import Direction, Maze
+
+Cell = tuple[int, int]
 
 def solve(maze: Maze) -> str:
     """Find the shortest path from the entry to the exit.
@@ -18,13 +21,36 @@ def solve(maze: Maze) -> str:
     Raises:
         ValueError: If the exit cannot be reached from the entry.
     """
-    # TODO: breadth-first search (BFS) from maze.entry.
-    #  - Use a queue (collections.deque) of cells to visit and a
-    #    dict that remembers, for each visited cell, the cell and the
-    #    Direction it was reached from.
-    #  - From a cell, you can move to a neighbour (maze.neighbours)
-    #    only if there is no wall in between (maze.has_wall).
-    #  - When maze.exit is reached, walk the dict back to the entry
-    #    and join the Direction letters in the right order.
-    #  BFS always finds a shortest path, even if PERFECT=False.
-    raise NotImplementedError("solve is not implemented yet")
+
+    queue: deque[Cell] = deque()
+    visited: set[Cell] = set()
+    came_from: dict[Cell, tuple[Cell, Direction]] = {}
+
+    queue.append(maze.entry)
+    visited.add(maze.entry)
+
+    while queue:
+        x, y = queue.popleft()
+        if (x, y) == maze.exit:
+            break
+        for direction, nx, ny in maze.neighbours(x, y):
+            if maze.has_wall(x, y, direction) or (nx, ny) in visited:
+                continue
+            visited.add((nx, ny))
+            came_from[(nx, ny)] = ((x, y), direction)
+            queue.append((nx, ny))
+    if maze.exit not in visited:
+        raise ValueError("Solution not found")
+    return _rebuild_path(came_from, maze.entry, maze.exit)
+
+def _rebuild_path(
+    came_from: dict[Cell, tuple[Cell, Direction]], entry: Cell, exit: Cell
+) -> str:
+    """Follow ``came_from`` back from the exit and return the moves."""
+    letters: list[str] = []
+    pos = exit
+    while pos != entry:
+        prev_cell, direction = came_from[pos]
+        letters.append(direction.letter)
+        pos = prev_cell
+    return "".join(reversed(letters))
